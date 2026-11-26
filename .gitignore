@@ -1,0 +1,7 @@
+/dist/
+/target/
+**/obj/
+**/bin/
+/tools/
+/.vs/
+*.user
