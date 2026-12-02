@@ -1,7 +1,4 @@
-/dist/
-/target/
-**/obj/
-**/bin/
-/tools/
-/.vs/
-*.user
+target/
+dist/
+reports/*.log
+

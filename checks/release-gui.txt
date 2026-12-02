@@ -1,0 +1,1 @@
+PASS GUI defaults, player controls, NPC and in-place toggles, grayscale run, GUI/CLI SHA-256, cancellation and previous output preservation

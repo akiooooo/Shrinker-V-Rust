@@ -1,0 +1,4 @@
+patchday6ng color entries=54 identical=44 changed resources=10 changed textures=291 protected=5 hair files=0 hair textures in changed dictionaries=78 NPC gray/color compared=40 media replacements=0
+patchday6ng gray entries=54 identical=44 changed resources=10 changed textures=291 protected=5 hair files=0 hair textures in changed dictionaries=78 NPC gray/color compared=40 media replacements=0
+mpvalentines2 color entries=259 identical=252 changed resources=7 changed textures=21 protected=189 hair files=0 hair textures in changed dictionaries=0 NPC gray/color compared=0 media replacements=0
+mpvalentines2 gray entries=259 identical=252 changed resources=7 changed textures=21 protected=189 hair files=0 hair textures in changed dictionaries=0 NPC gray/color compared=0 media replacements=0

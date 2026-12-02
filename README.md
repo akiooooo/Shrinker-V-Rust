@@ -1,34 +1,44 @@
-# Shrinker V by akiooo · Rust
+# Shrinker V by akiooo
 
-Windows-приложение для уменьшения текстур GTA V. На Rust реализованы кодеки BC1–BC5 и RGBA8, обработка mip-уровней, DEFLATE, блочные преобразования NG и запись секторов RPF. Интерфейс и сериализация объектов GTA работают на C# в том же процессе.
+Нативное приложение для Windows x64, которое уменьшает текстуры GTA V Legacy в архивах RPF7. Один EXE содержит окно настроек, CLI, кодеки и обработчики архивов. Написано на Rust.
 
-**[Скачать ZIP для Windows x64](https://github.com/akiooooo/Shrinker-V-Rust/releases/latest)** · [Версия на C#](https://github.com/akiooooo/Shrinker-V)
+**[Скачать EXE для Windows x64](https://github.com/akiooooo/Shrinker-V-Rust/releases/latest/download/Shrinker-V-by-akiooo.exe)** · [Релизы](https://github.com/akiooooo/Shrinker-V-Rust/releases) · [Версия C#](https://github.com/akiooooo/Shrinker-V)
 
-Распакуйте ZIP полностью и запустите `Shrinker V by akiooo.exe`. Оставьте `ShrinkerV.Formats.dll` рядом с EXE. Требуется .NET Framework 4.8.
+## Цвет и защита персонажей
 
-## Обработка архивов
+Чёрно-белый режим применяется к окружению. Ресурсы MP-игрока и сюжетных героев, распознанные по игровым путям и именам, сохраняются. Проверка волос действует также внутри смешанных словарей и моделей NPC. NPC можно уменьшать с исходным цветом или сохранять целиком.
 
-Выберите папку с исходными RPF и отдельную папку для результата. В интерфейсе можно настроить размер текстур, цвет и число потоков. Также доступен пакетный запуск из PowerShell.
+## Запуск
+
+В окне выберите папку оригиналов и отдельную папку результата. Для режима ЧБ поставьте флажок в строке «Окружение». Звук, видео и эффекты по умолчанию сохраняются. Опции их замены используют игровые заглушки, что может повлиять на серверные интерьеры, использующие исходные ресурсы.
 
 ```powershell
-& '.\Shrinker V by akiooo.exe' --run 'D:\GTA-input' 'D:\GTA-output' --factor 4 --threads 4 --gray | Out-Host
+& '.\Shrinker-V-by-akiooo.exe' --run 'D:\GTA-input' 'D:\GTA-output' --gray --factor 256 --npc-factor 256 --threads 6 | Out-Host
 ```
 
-Для цветной сборки уберите `--gray`. Защита ресурсов игрока включена по умолчанию. Архивы `common.rpf`, `update.rpf`, `update2.rpf`, а также `dlc.rpf` из `mppatchesng` и `patchday2bng` копируются целиком. Используйте исходные игровые архивы в качестве входных данных.
+| Параметр | Действие |
+| --- | --- |
+| `--gray` | Перевести окружение в ЧБ |
+| `--factor N`, `--npc-factor N` | Задать уменьшение для окружения и NPC |
+| `--keep-npcs` | Сохранить NPC целиком |
+| `--min-size N`, `--threads N` | Минимальный размер и число потоков |
+| `--replace-audio`, `--replace-video`, `--replace-effects` | Включить соответствующие замены |
+| `--process-weapons`, `--remove-map` | Обрабатывать оружие или заменять ресурсы карты |
+| `--in-place`, `--verbose` | Обновлять исходную папку или вести подробный журнал |
 
-![Окно Shrinker V by akiooo](docs/studio.png)
+## Совместимость
 
-## Сборка и тесты
+Оригиналы нужно брать от установленной версии игры. Изменённые RPF получают запас места для чтения последнего сектора блоком 4 КиБ. Целиком копируются системные архивы и DLC `patchday1ng`, `patchday2bng`, `mppatchesng`, `mpvinewood` и `mpheist3`. Последние два сохранены для совместимости с пользовательскими интерьерами казино. Результат тестов в игре зависит в том числе от ресурсов сервера.
 
-Добавьте в PATH инструменты MSYS2 MinGW-w64 x64 (gcc, dlltool и windres). Установите Rust с целью x86_64-pc-windows-gnu через `rustup target add x86_64-pc-windows-gnu`. На Windows x64 установите .NET Framework 4.8 и NuGet CLI. В корне репозитория выполните:
+Обрабатываются BC1–BC5 и поддерживаемые 32-битные форматы. При наличии подходящего цветного mip-уровня используются исходные блоки. Данные неподдерживаемых форматов и обнаруженные неоднозначные диапазоны текстур сохраняются. Изменения записываются во временный файл перед заменой результата.
+
+## Сборка
+
+На Windows установите Rust с целью `x86_64-pc-windows-gnu` и GNU binutils для MinGW-w64. Добавьте каталог с `gcc` и `windres` в PATH.
 
 ```powershell
-nuget install Microsoft.Net.Compilers.Toolset -Version 4.14.0 -ExcludeVersion -OutputDirectory tools -Source https://api.nuget.org/v3/index.json
+rustup target add x86_64-pc-windows-gnu
 .\build.ps1 -Test
 ```
 
-Если Roslyn уже установлен, укажите папку с `csc.exe` через `-CompilerDir`. Для дополнительных интеграционных проверок передайте `-FixtureDir` с тестовым `x64a.rpf`. Готовые файлы появятся в `dist`.
-
-## Исходники и лицензии
-
-Нативная часть находится в [src](src), адаптер форматов и интерфейс — в [app/src](app/src). Версии Rust-зависимостей зафиксированы в Cargo.lock. Авторские уведомления по форматам, математической библиотеке и кодеку DEFLATE включены в [app/licenses](app/licenses). Права на игровые материалы принадлежат их правообладателям.
+EXE появится в `dist`. Уведомления об исходных компонентах и лицензии Rust-зависимостей находятся в [licenses](licenses).

@@ -1,7 +1,7 @@
 use crate::codec;
 use codec::{Block, Pixel};
 
-fn layout(f: u32, w: usize, h: usize) -> Option<usize> {
+pub fn layout(f: u32, w: usize, h: usize) -> Option<usize> {
     if w == 0 || h == 0 || w > 65535 || h > 65535 {
         return None;
     }
@@ -49,7 +49,7 @@ fn grayscale(mut p: Pixel) -> Pixel {
     p[..3].fill(y);
     p
 }
-fn transform(
+pub fn transform(
     f: u32,
     (sw, sh): (usize, usize),
     (mut w, mut h): (usize, usize),
@@ -179,42 +179,6 @@ fn transform(
     Some(levels)
 }
 
-/// Transform a selected source mip into the compressed destination mip chain.
-/// # Safety
-/// Both buffers must be valid for their declared lengths, disjoint and pinned for the call.
-#[no_mangle]
-pub unsafe extern "C" fn shrink_mips(
-    src: *const u8,
-    n: u32,
-    f: u32,
-    sw: u32,
-    sh: u32,
-    w: u32,
-    h: u32,
-    gray: i32,
-    dst: *mut u8,
-    cap: u32,
-) -> i32 {
-    if src.is_null() || dst.is_null() {
-        return -1;
-    }
-    let input = std::slice::from_raw_parts(src, n as usize);
-    let output = std::slice::from_raw_parts_mut(dst, cap as usize);
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        transform(
-            f,
-            (sw as usize, sh as usize),
-            (w as usize, h as usize),
-            gray != 0,
-            input,
-            output,
-        )
-    }))
-    .ok()
-    .flatten()
-    .map_or(-1, |v| v as i32)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -241,5 +205,46 @@ mod tests {
             Some(1)
         );
         assert_eq!(out, [54, 54, 54, 73]);
+    }
+}
+
+/// Legacy GTA textures describe bytes per image row; DDS block-row pitch is four times larger.
+pub fn legacy_layout(f: u32, width: usize, height: usize) -> Option<(usize, usize, usize)> {
+    let mut bytes = layout(f, width, height)?;
+    if !bytes.is_multiple_of(height) {
+        return None;
+    }
+    let stride = bytes / height;
+    if stride == 0 || stride > u16::MAX as usize {
+        return None;
+    }
+    let (mut w, mut h) = (width, height);
+    let mut total = 0;
+    let mut levels = 0;
+    loop {
+        if layout(f, w, h)? != bytes {
+            return None;
+        }
+        total += bytes;
+        levels += 1;
+        if w <= 4 || h <= 4 {
+            break;
+        }
+        (w, h) = ((w / 2).max(4), (h / 2).max(4));
+        bytes /= 4;
+    }
+    Some((stride, levels, total))
+}
+
+#[cfg(test)]
+mod legacy_tests {
+    use super::*;
+    #[test]
+    fn gta_stride_describes_encoded_bytes() {
+        assert_eq!(legacy_layout(3, 4, 4), Some((4, 1, 16)));
+        assert_eq!(legacy_layout(1, 4, 4), Some((2, 1, 8)));
+        assert_eq!(legacy_layout(3, 16, 16), Some((16, 3, 336)));
+        assert_eq!(legacy_layout(7, 16, 16), Some((64, 3, 1344)));
+        assert_eq!(legacy_layout(3, 13, 11), None);
     }
 }

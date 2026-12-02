@@ -56,7 +56,7 @@ pub fn decode(fmt: u32, data: &[u8]) -> Block {
         let b = if fmt == 1 { data } else { &data[8..] };
         let a = u16::from_le_bytes([b[0], b[1]]);
         let z = u16::from_le_bytes([b[2], b[3]]);
-        let cs = colors(unpack(a), unpack(z), a > z);
+        let cs = colors(unpack(a), unpack(z), fmt != 1 || a > z);
         let bits = u32::from_le_bytes(b[4..8].try_into().unwrap());
         for (i, p) in out.iter_mut().enumerate() {
             *p = cs[((bits >> (2 * i)) & 3) as usize];
@@ -72,36 +72,41 @@ pub fn decode(fmt: u32, data: &[u8]) -> Block {
     }
     out
 }
-fn encode_colors(block: &Block, out: &mut [u8]) {
+fn encode_colors(block: &Block, out: &mut [u8], bc1: bool) {
+    let cutout = bc1 && block.iter().any(|p| p[3] < 128);
     let mut low = [255; 4];
     let mut high = [0; 4];
-    for p in block {
+    for p in block.iter().filter(|p| !cutout || p[3] >= 128) {
         for k in 0..3 {
             low[k] = low[k].min(p[k]);
             high[k] = high[k].max(p[k]);
         }
     }
-    out[..2].copy_from_slice(&pack(high).to_le_bytes());
-    out[2..4].copy_from_slice(&pack(low).to_le_bytes());
-    if high == low {
-        out[4..8].fill(0);
-        return;
-    }
-    let palette = colors(high, low, true);
+    let (a, b) = if cutout {
+        let lo = pack(low);
+        let hi = pack(high);
+        (lo.min(hi), hi.max(lo))
+    } else {
+        (pack(high), pack(low))
+    };
+    out[..2].copy_from_slice(&a.to_le_bytes());
+    out[2..4].copy_from_slice(&b.to_le_bytes());
+    let palette = colors(unpack(a), unpack(b), !bc1 || a > b);
+    let candidates = if bc1 && a <= b { 3 } else { 4 };
     let mut bits = 0u32;
     for (i, p) in block.iter().enumerate() {
-        let mut index = 0;
-        let mut best = u32::MAX;
-        for (k, c) in palette.iter().enumerate() {
-            let d = (0..3)
-                .map(|j| (p[j] as i32 - c[j] as i32).pow(2) as u32)
-                .sum();
-            if d < best {
-                best = d;
-                index = k;
-            }
-        }
-        bits |= (index as u32) << (2 * i);
+        let selector = if cutout && p[3] < 128 {
+            3
+        } else {
+            (0..candidates)
+                .min_by_key(|&k| {
+                    (0..3)
+                        .map(|j| (i32::from(p[j]) - i32::from(palette[k][j])).pow(2))
+                        .sum::<i32>()
+                })
+                .unwrap()
+        };
+        bits |= (selector as u32) << (2 * i);
     }
     out[4..8].copy_from_slice(&bits.to_le_bytes());
 }
@@ -132,16 +137,16 @@ fn encode_channel(block: &Block, ch: usize, out: &mut [u8]) {
 }
 pub fn encode(fmt: u32, block: &Block, out: &mut [u8]) {
     match fmt {
-        1 => encode_colors(block, out),
+        1 => encode_colors(block, out, true),
         2 => {
             for i in 0..8 {
                 out[i] = (block[2 * i][3] >> 4) | (block[2 * i + 1][3] & 240);
             }
-            encode_colors(block, &mut out[8..]);
+            encode_colors(block, &mut out[8..], false);
         }
         3 => {
             encode_channel(block, 3, &mut out[..8]);
-            encode_colors(block, &mut out[8..]);
+            encode_colors(block, &mut out[8..], false);
         }
         4 => encode_channel(block, 0, out),
         5 => {
@@ -149,5 +154,21 @@ pub fn encode(fmt: u32, block: &Block, out: &mut [u8]) {
             encode_channel(block, 1, &mut out[8..]);
         }
         _ => unreachable!(),
+    }
+}
+
+#[cfg(test)]
+mod cutout_tests {
+    use super::*;
+    #[test]
+    fn bc1_alpha_round_trip() {
+        let mut block = [[34, 99, 2, 255]; 16];
+        for p in block.iter_mut().step_by(3) {
+            p[3] = 0;
+        }
+        let mut bits = [0; 8];
+        encode(1, &block, &mut bits);
+        let actual = decode(1, &bits);
+        assert!(block.iter().zip(actual).all(|(a, b)| a[3] == b[3]));
     }
 }

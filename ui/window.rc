@@ -1,0 +1,47 @@
+#include <windows.h>
+#pragma code_page(65001)
+1 ICON "assets/shrinker-v.ico"
+101 DIALOGEX 0, 0, 440, 370
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "Shrinker V by akiooo"
+FONT 9, "Segoe UI"
+BEGIN
+ ICON 1,-1,12,10,25,25
+ LTEXT "Shrinker V by akiooo",-1,47,10,191,12
+ LTEXT "Сжатие текстур GTA V  /  Rust x64",-1,47,25,300,12
+ LTEXT "Исходные архивы",-1,12,48,104,11
+ EDITTEXT 201,116,45,263,15,ES_AUTOHSCROLL
+ PUSHBUTTON "Обзор",211,384,44,44,17
+ LTEXT "Папка результата",-1,12,69,104,11
+ EDITTEXT 202,116,66,263,15,ES_AUTOHSCROLL
+ PUSHBUTTON "Обзор",212,384,65,44,17
+ GROUPBOX "Текстуры", -1,12,89,416,85
+ LTEXT "Категория",-1,22,102,90,10
+ LTEXT "Уменьшить в",-1,121,102,67,11
+ LTEXT "Окружение",-1,22,119,76,11
+ EDITTEXT 203,122,116,40,14,ES_NUMBER
+ AUTOCHECKBOX "Чёрно-белые",220,177,117,86,12
+ LTEXT "Педы и NPC",-1,22,136,76,11
+ EDITTEXT 204,122,134,40,14,ES_NUMBER
+ LTEXT "Исходный цвет",-1,177,136,90,12
+ AUTOCHECKBOX "Сохранять NPC целиком",223,277,135,140,12
+ LTEXT "Игрок (MP / сюжет)",-1,22,154,98,12
+ LTEXT "Кожа, одежда, тату и причёски защищены",-1,122,154,290,12
+ GROUPBOX "Дополнительно", -1,12,179,416,67
+ LTEXT "Минимум, px",-1,21,193,65,11
+ EDITTEXT 206,88,190,32,14,ES_NUMBER
+ LTEXT "Потоки",-1,136,193,40,11
+ EDITTEXT 207,176,190,32,14,ES_NUMBER
+ AUTOCHECKBOX "Подробный журнал",231,240,192,130,11
+ AUTOCHECKBOX "Сохранить звук",225,22,211,91,11
+ AUTOCHECKBOX "Сохранить видео",226,121,211,107,11
+ AUTOCHECKBOX "Сохранить эффекты",227,240,211,134,11
+ AUTOCHECKBOX "Сохранить оружие",228,22,227,96,11
+ AUTOCHECKBOX "Удалить карту",229,121,227,107,11
+ AUTOCHECKBOX "Изменять оригиналы",230,240,227,134,11
+ EDITTEXT 208,12,254,416,78,ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+ LTEXT "Готово к работе",209,12,344,208,15
+ PUSHBUTTON "Остановить",213,242,340,83,20
+ DEFPUSHBUTTON "Начать сжатие",214,333,340,95,20
+END
+

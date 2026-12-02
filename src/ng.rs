@@ -7,29 +7,8 @@ fn lookup(table: &[u8], word: &[u8]) -> u8 {
     table[row * 256 + word[0] as usize]
 }
 /// Transform complete 16-byte NG blocks. Trailing bytes are stored verbatim.
-/// # Safety
-/// data must be writable for len bytes. key, tables and (for encryption) luts
-/// must point to validated 272-byte, 69632-word and 53477376-byte tables.
-#[no_mangle]
-pub unsafe extern "C" fn ng_blocks(
-    data: *mut u8,
-    len: usize,
-    key: *const u8,
-    tables: *const u32,
-    luts: *const u8,
-    encrypt: bool,
-) {
-    let keys = std::slice::from_raw_parts(key, 272);
-    let tables = std::slice::from_raw_parts(tables, 17 * 4096);
-    let lut = if encrypt {
-        std::slice::from_raw_parts(luts, 17 * 16 * LUT_SIZE)
-    } else {
-        &[]
-    };
-    for block in std::slice::from_raw_parts_mut(data, len)
-        .as_chunks_mut::<16>()
-        .0
-    {
+pub fn transform(data: &mut [u8], keys: &[u8], tables: &[u32], lut: &[u8], encrypt: bool) {
+    for block in data.as_chunks_mut::<16>().0 {
         let mut state: [u8; 16] = *block;
         for step in 0..17 {
             let r = if encrypt { 16 - step } else { step };
