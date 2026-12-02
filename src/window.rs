@@ -181,7 +181,6 @@ fn start(h: H) {
     for (id, on, flag) in [
         (220, true, "--gray"),
         (223, true, "--keep-npcs"),
-        (225, false, "--replace-audio"),
         (226, false, "--replace-video"),
         (227, false, "--replace-effects"),
         (228, false, "--process-weapons"),
@@ -302,7 +301,7 @@ extern "system" fn proc(h: H, m: u32, w: usize, _: L) -> L {
                     .map_or(1, |n| n.get())
                     .to_string(),
             );
-            for id in [225, 226, 227, 228] {
+            for id in [226, 227, 228] {
                 unsafe {
                     CheckDlgButton(h, id, 1);
                 }

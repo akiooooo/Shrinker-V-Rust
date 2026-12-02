@@ -102,7 +102,7 @@ fn run(args: &[OsString]) -> io::Result<()> {
         return Err(bad("no RPF archives in input"));
     }
     fs::create_dir_all(&dst)?;
-    println!("World={} NPC={} protect_player=true gray={} audio_replacements={} video_replacements={} effect_replacements={} remove_map={}",o.factors[0],o.factors[1],o.gray,o.audio,o.video,o.effects,o.map);
+    println!("World={} NPC={} protect_player=true gray={} audio=original video_replacements={} effect_replacements={} remove_map={}",o.factors[0],o.factors[1],o.gray,o.video,o.effects,o.map);
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(o.threads.min(64))
         .build()

@@ -175,13 +175,6 @@ fn change(
     let ext = p.rsplit('.').next().unwrap_or("");
     if !e.resource {
         return Ok(match ext {
-            "awc"
-                if o.audio
-                    && (!p.split('/').next().unwrap_or("").contains("script.rpf")
-                        || p.contains("/audio/sfx/")) =>
-            {
-                Some(Change::plain(a.files["embedded_timer.awc"].clone()))
-            }
             "bik" if o.video => Some(Change::plain(
                 include_bytes!("../assets/black.bik").to_vec(),
             )),

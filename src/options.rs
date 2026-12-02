@@ -9,7 +9,6 @@ pub struct Options {
     pub threads: usize,
     pub keep_npcs: bool,
     pub weapons: bool,
-    pub audio: bool,
     pub video: bool,
     pub effects: bool,
     pub map: bool,
@@ -30,7 +29,6 @@ impl Options {
             threads: std::thread::available_parallelism().map_or(1, |n| n.get()),
             keep_npcs: false,
             weapons: false,
-            audio: false,
             video: false,
             effects: false,
             map: false,
@@ -61,7 +59,9 @@ impl Options {
                 }
                 "--keep-npcs" => s.keep_npcs = true,
                 "--process-weapons" => s.weapons = true,
-                "--replace-audio" => s.audio = true,
+                "--replace-audio" => {
+                    eprintln!("AWC replacement retired: preserving bank and track IDs.")
+                }
                 "--replace-effects" => s.effects = true,
                 "--replace-video" => s.video = true,
                 "--remove-map" => s.map = true,
